@@ -132,6 +132,28 @@ function resourceDirs(dir: string): ResourceDirs {
     };
 }
 
+function splitScopes(value: string): string[] {
+    return value
+        .split(",")
+        .map((scope) => scope.trim())
+        .filter(Boolean);
+}
+
+/** The flag value is not readable in the factory, so read it from argv. */
+function scopesFromArgv(argv: string[]): string[] {
+    for (let i = 0; i < argv.length; i++) {
+        const arg = argv[i];
+        if (arg === "--scopes") {
+            const next = argv[i + 1];
+            if (next !== undefined && !next.startsWith("-") && !next.startsWith("@"))
+                return splitScopes(next);
+        } else if (arg.startsWith("--scopes=")) {
+            return splitScopes(arg.slice("--scopes=".length));
+        }
+    }
+    return [];
+}
+
 export default async function (pi: ExtensionAPI) {
     pi.registerFlag("scopes", {
         type: "string",
@@ -139,52 +161,38 @@ export default async function (pi: ExtensionAPI) {
     });
 
     const found: ResourceDirs = { skills: [], prompts: [], themes: [] };
-    let state = "idle";
-
     pi.on("resources_discover", () => ({
         skillPaths: found.skills,
         promptPaths: found.prompts,
         themePaths: found.themes,
     }));
 
-    pi.on("session_start", async (_event, ctx) => {
-        if (state !== "idle") return;
-        state = "done";
+    // Load in the factory, before session_start, so loaded packages see the
+    // session events as other packages do.
+    const wanted = new Set(scopesFromArgv(process.argv));
+    if (wanted.size === 0) return;
 
-        const flag = pi.getFlag("scopes");
-        const wanted = new Set(
-            String(flag ?? "")
-                .split(",")
-                .map((scope) => scope.trim())
-                .filter(Boolean),
-        );
-        if (wanted.size === 0) return;
+    const agentDir = getAgentDir();
+    const file = join(agentDir, "settings.json");
+    if (!existsSync(file)) return;
 
-        const agentDir = getAgentDir();
-        const files = [
-            join(agentDir, "settings.json"),
-            join(ctx.cwd, ".pi", "settings.json"),
-        ].filter(existsSync);
-
-        for (const pkg of scopedPackages(files)) {
-            if (!pkg.scopes.some((scope) => wanted.has(scope))) continue;
-            try {
-                const dir = await packageDir(pi, pkg, agentDir);
-                if (!dir) continue;
-                for (const file of extensionFiles(dir)) {
-                    const factory = (await import(pathToFileURL(file).href))
-                        .default;
-                    if (typeof factory === "function") await factory(pi);
-                }
-                const dirs = resourceDirs(dir);
-                found.skills.push(...dirs.skills);
-                found.prompts.push(...dirs.prompts);
-                found.themes.push(...dirs.themes);
-            } catch (error) {
-                console.error(
-                    `scoped-packages: ${pkg.source}: ${(error as Error).message}`,
-                );
+    for (const pkg of scopedPackages([file])) {
+        if (!pkg.scopes.some((scope) => wanted.has(scope))) continue;
+        try {
+            const dir = await packageDir(pi, pkg, agentDir);
+            if (!dir) continue;
+            for (const entry of extensionFiles(dir)) {
+                const factory = (await import(pathToFileURL(entry).href)).default;
+                if (typeof factory === "function") await factory(pi);
             }
+            const dirs = resourceDirs(dir);
+            found.skills.push(...dirs.skills);
+            found.prompts.push(...dirs.prompts);
+            found.themes.push(...dirs.themes);
+        } catch (error) {
+            console.error(
+                `scoped-packages: ${pkg.source}: ${(error as Error).message}`,
+            );
         }
-    });
+    }
 }
