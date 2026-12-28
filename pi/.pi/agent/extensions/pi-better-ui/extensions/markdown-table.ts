@@ -1,0 +1,87 @@
+import { stripTerminalSequences, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+
+// A cell that is only a number, such as 42, -3.5, 1,234, $12, 98%, 1.2k or 30ms, which a table aligns right
+const NUMBER = /^[-+]?[$€£]?\d[\d,.]*\s?(%|[kKMBx]|ms|s)?$/;
+// A cell that stands for a missing value, which doesn't stop a column of numbers aligning right
+const MISSING = /^([-–—?]|n\/?a|none|null|nan)$/i;
+const plain = (s: string) => stripTerminalSequences(s).trim();
+// Text breaks after spaces and hyphens, so blink-8M wraps as blink- / 8M, but never inside a link's hidden URL
+const pieces = (s: string) => s.match(/(?:\x1b\]8;.*?(?:\x07|\x1b\\)|[^ -])+[ -]?|[ -]/g) ?? [];
+const longestWord = (s: string) => Math.max(0, ...pieces(plain(s)).map((p) => visibleWidth(p.trimEnd())));
+
+function wrap(text: string, width: number): string[] {
+	const lines: string[] = [];
+	let line = "";
+	for (const piece of pieces(text)) {
+		if (line && visibleWidth(line + piece.trimEnd()) > width) {
+			lines.push(line.trimEnd());
+			line = "";
+		}
+		line += piece;
+	}
+	lines.push(line.trimEnd());
+	// A column's width of spaces makes Pi break right there, closing links and reopening them on the next line. A word longer
+	// than the column breaks inside it, and Pi may leave an empty line before one
+	const wrapped = wrapTextWithAnsi(lines.join(" ".repeat(width)), width).filter((l) => visibleWidth(l) > 0);
+	return wrapped.length ? wrapped : [""];
+}
+
+/**
+ * A table in a muted rounded grid, with a bold header in the accent colour.
+ * Numbers never wrap and sit right; text cells wrap first, then headers onto as few lines as fit.
+ * Undefined when even that doesn't fit, so Pi draws the table its own way.
+ */
+export function renderTable(md: any, theme: any, token: any, width: number, styleContext: any): string[] | undefined {
+	const cell = (c: any): string => md.renderInlineTokens(c.tokens ?? [], styleContext);
+	const head: string[] = token.header.map(cell);
+	const rows: string[][] = token.rows.map((r: any[]) => r.map(cell));
+	const numeric = (s: string) => !s || NUMBER.test(s) || MISSING.test(s);
+	const right = head.map((_, i) => token.align[i] === "right" || rows.every((r) => numeric(plain(r[i] ?? ""))));
+	// Each column takes its width plus " │ " between columns and "│ " and " │" at the edges
+	const total = (w: number[]) => w.reduce((a, b) => a + b, 0) + 3 * w.length + 1;
+	const body = (i: number) => Math.max(0, ...rows.map((r) => visibleWidth(r[i] ?? "")));
+	// Below these widths a column's words break inside: its header's for numbers, its longest word's for text
+	const whole = head.map((h, i) => Math.max(longestWord(h), right[i] ? 0 : Math.max(0, ...rows.map((r) => longestWord(r[i] ?? "")))));
+	const min = head.map((_, i) => (right[i] ? body(i) : Math.min(whole[i], 10)));
+	if (total(min) > width) return undefined;
+	// The narrowest width at which a header takes at most h lines
+	const fit = (h: string, lines: number) => {
+		let w = Math.max(1, longestWord(h));
+		while (wrap(h, w).length > lines) w++;
+		return w;
+	};
+	let w = head.map((h, i) => Math.max(body(i), visibleWidth(h)));
+	const widest = (floor: number[], only = (_: number) => true) => w.reduce((best, x, j) => (only(j) && x > Math.max(floor[j], min[j]) && (best < 0 || x > w[best]) ? j : best), -1);
+	// Text cells wrap before any header does: the widest text column narrows, down to its longest word and its header
+	const header = head.map((h) => visibleWidth(h));
+	for (let j = widest(whole.map((x, i) => Math.max(x, header[i])), (i) => !right[i]); total(w) > width && j >= 0; j = widest(whole.map((x, i) => Math.max(x, header[i])), (i) => !right[i])) w[j]--;
+	for (let lines = 2; lines <= 6 && total(w) > width; lines++) {
+		const tried = head.map((h, i) => Math.min(w[i], Math.max(right[i] ? body(i) : whole[i], fit(h, lines))));
+		if (total(tried) <= width || lines === 6) w = tried;
+	}
+	// Still too wide: narrow the widest column that keeps its words whole, else a number column's header, else any text
+	while (total(w) > width) w[[widest(whole), widest(min, (j) => right[j]), widest(min)].find((j) => j >= 0)!]--;
+	const border = (s: string) => theme.fg("borderMuted", s);
+	const lines = (cells: string[], style = (s: string) => s, bottom = false) => {
+		let parts = w.map((cw, i) => wrap(cells[i] ?? "", cw));
+		const height = Math.max(...parts.map((p) => p.length));
+		// Headers sit on the rule, so a short one leaves no gap above it
+		if (bottom) parts = parts.map((p) => [...Array(height - p.length).fill(""), ...p]);
+		return Array.from({ length: height }, (_, k) => {
+			const row = w.map((cw, i) => {
+				const s = parts[i][k] ?? "";
+				const pad = " ".repeat(Math.max(0, cw - visibleWidth(s)));
+				return style(right[i] ? pad + s : s + pad);
+			});
+			return border("│ ") + row.join(border(" │ ")) + border(" │");
+		});
+	};
+	const rule = (left: string, middle: string, end: string) => border(left + w.map((cw) => "─".repeat(cw + 2)).join(middle) + end);
+	return [
+		rule("╭", "┬", "╮"),
+		...lines(head, (s) => theme.bold(theme.fg("accent", s)), true),
+		rule("├", "┼", "┤"),
+		...rows.flatMap((r, k) => (k ? [rule("├", "┼", "┤"), ...lines(r)] : lines(r))),
+		rule("╰", "┴", "╯"),
+	];
+}

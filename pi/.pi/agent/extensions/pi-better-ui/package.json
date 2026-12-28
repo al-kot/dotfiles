@@ -1,0 +1,17 @@
+{
+	"name": "pi-better-tui",
+	"version": "2.0.0",
+	"type": "module",
+	"license": "MIT",
+	"description": "Pi terminal UI with tool trees, formatted messages, run statistics, and OpenAI quota",
+	"keywords": ["pi-package", "pi", "tui"],
+	"dependencies": {
+		"@shikijs/langs": "^4.5.0",
+		"diff": "9.0.0",
+		"shiki": "^4.5.0"
+	},
+	"pi": {
+		"messages": "read-only",
+		"extensions": ["./extensions/index.ts"]
+	}
+}

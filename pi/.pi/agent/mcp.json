@@ -1,0 +1,15 @@
+{
+    "mcpServers": {
+        "kan": {
+            "command": "npx",
+            "args": ["-y", "@kan.bn/mcp"],
+            "env": {
+                "KAN_BASE_URL": "https://kan.kotlab.cc",
+                "KAN_API_TOKEN": "${KAN_API_TOKEN}"
+            }
+        },
+        "kanzo": {
+            "url": "https://kanzo.kotlab.cc/mcp"
+        }
+    }
+}

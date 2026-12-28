@@ -1,5 +1,31 @@
 {
     "providers": {
+        "strata": {
+            "baseUrl": "http://192.168.1.249:8095/v1",
+            "api": "openai-completions",
+            "apiKey": "llama",
+            "models": [
+                {
+                    "id": "qwen4-35b-a3b",
+                    "contextWindow": 261144,
+                    "maxTokens": 65536,
+                    "reasoning": true,
+                    "input": ["text", "image"],
+                    "thinkingLevelMap": {
+                        "off": "off", "minimal": null, "low": "low",
+                        "medium": "medium", "high": null, "xhigh": "xhigh", "max": null
+                    },
+                    "compat": {
+                        "thinkingFormat": "chat-template",
+                        "chatTemplateKwargs": {
+                            "enable_thinking": { "$var": "thinking.enabled" },
+                            "preserve_thinking": true,
+                            "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true }
+                        }
+                    }
+                }
+            ]
+        },
         "llama-cpp": {
             "baseUrl": "http://192.168.1.250:9896/v1",
             "api": "openai-completions",
@@ -20,7 +46,26 @@
                     "contextWindow": 65536,
                     "maxTokens": 16384,
                     "input": ["text"]
+                },
+                {
+                    "id": "qwen4:35b:Q4",
+                    "contextWindow": 80000,
+                    "maxTokens": 65536,
+                    "reasoning": true,
+                    "thinkingLevelMap": {
+                        "off": "off", "minimal": null, "low": "low",
+                        "medium": "medium", "high": null, "xhigh": "xhigh", "max": null
+                    },
+                    "compat": {
+                        "thinkingFormat": "chat-template",
+                        "chatTemplateKwargs": {
+                            "enable_thinking": { "$var": "thinking.enabled" },
+                            "preserve_thinking": true,
+                            "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true }
+                        }
+                    }
                 }
+
             ]
         },
         "llama-swap": {
