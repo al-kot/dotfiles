@@ -1,11 +1,18 @@
 local utils = require("utils")
 
+local gh = function(repo)
+    return "https://github.com/" .. repo
+end
+local cb = function(repo)
+    return "https://codeberg.org/" .. repo
+end
+
 vim.pack.add({
-    "https://github.com/rafamadriz/friendly-snippets.git",
+    gh("rafamadriz/friendly-snippets.git"),
 })
 
 vim.pack.add({
-    "https://github.com/stevearc/conform.nvim.git",
+    gh("stevearc/conform.nvim.git"),
 })
 require("conform").setup({
     formatters = {
@@ -48,7 +55,7 @@ utils.add_keybinds({
 })
 
 vim.pack.add({
-    "https://github.com/rebelot/kanagawa.nvim.git",
+    gh("rebelot/kanagawa.nvim.git"),
 })
 require("kanagawa").setup({
     transparent = true,
@@ -85,10 +92,24 @@ require("kanagawa").setup({
         }
     end,
 })
-vim.cmd.colorscheme("kanagawa-dragon")
 
 vim.pack.add({
-    "https://github.com/folke/snacks.nvim.git",
+    gh("ramojus/mellifluous.nvim.git"),
+})
+require("mellifluous").setup({
+    colorset = "mountain",
+    mellifluous = {
+        neutral = true, -- set this to false for original mellifluous (when it was called meliora theme)
+    },
+    transparent_background = {
+        enabled = true,
+        cursor_line = false,
+    },
+})
+vim.cmd.colorscheme("mellifluous")
+
+vim.pack.add({
+    gh("folke/snacks.nvim.git"),
 })
 require("snacks").setup({
     image = {
@@ -119,6 +140,16 @@ require("snacks").setup({
         layout = {
             preset = "ivy",
         },
+        sources = {
+            explorer = {
+                layout = {
+                    preset = "ivy",
+                    preview = true,
+                },
+                auto_close = true,
+                hidden = true,
+            },
+        },
     },
     explorer = {
         enabled = true,
@@ -146,12 +177,16 @@ utils.add_keybinds({
         "n",
         "<leader>e",
         function()
-            Snacks.picker.explorer({ auto_close = true, hidden = true, layout = { preset = "ivy", preview = true } })
+            Snacks.picker.explorer()
         end,
     },
 })
 
-vim.pack.add({ "https://github.com/saghen/blink.lib", "https://github.com/saghen/blink.cmp" })
+vim.pack.add({
+    gh("saghen/blink.lib"),
+    gh("saghen/blink.cmp"),
+})
+
 local cmp = require("blink.cmp")
 cmp.build():pwait()
 cmp.setup()
@@ -194,7 +229,7 @@ utils.set_hl({
 })
 
 vim.pack.add({
-    { src = "https://github.com/nvim-treesitter/nvim-treesitter.git", version = "main" },
+    { src = gh("nvim-treesitter/nvim-treesitter.git"), version = "main" },
 })
 require("nvim-treesitter").install({
     "c",
@@ -215,7 +250,7 @@ require("nvim-treesitter").install({
 
 -- require("leap").set_default_mappings()
 vim.pack.add({
-    "https://codeberg.org/andyg/leap.nvim",
+    cb("andyg/leap.nvim"),
 })
 require("leap").opts.labels = "nehmluyotsrvcdpfwNEIMHLUYOTSRVCPFWDA"
 require("leap").opts.safe_labels = "nehmluotsdfw"
@@ -224,7 +259,7 @@ vim.keymap.set({ "n", "x", "o" }, "S", "<Plug>(leap-backward)")
 vim.keymap.set("n", "gs", "<Plug>(leap-from-window)")
 
 vim.pack.add({
-    "https://github.com/mrjones2014/smart-splits.nvim.git",
+    gh("mrjones2014/smart-splits.nvim.git"),
 })
 local splits = require("smart-splits")
 utils.add_keybinds({
@@ -236,4 +271,9 @@ utils.add_keybinds({
     { "n", "<C-S-j>", splits.resize_down },
     { "n", "<C-S-k>", splits.resize_up },
     { "n", "<C-S-l>", splits.resize_right },
+})
+
+
+vim.pack.add({
+    'https://github.com/MeanderingProgrammer/render-markdown.nvim',
 })

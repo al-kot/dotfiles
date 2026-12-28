@@ -103,7 +103,7 @@
     },
     "leap.nvim": {
       "rev": "ebaf38f7fd7193cc918c10eb955afed63301cd76",
-      "src": "https://codeberg.org/andyg/leap.nvim"
+      "src": "https://github.com/andyg/leap.nvim"
     },
     "llama.vim": {
       "rev": "4103c5c764c875b814e2cd7f60753a3b2f0cba18",
@@ -116,6 +116,10 @@
     "mdmath.nvim": {
       "rev": "699acb27fd34bfdf92a43ce0abdd17f0c7a948fe",
       "src": "https://github.com/Thiago4532/mdmath.nvim.git"
+    },
+    "mellifluous.nvim": {
+      "rev": "ec0575bdb63594c5e7fba6eb9607b009aa1fb74e",
+      "src": "https://github.com/ramojus/mellifluous.nvim.git"
     },
     "minimal.nvim": {
       "rev": "22d837b814d3bd22625640ef63cc73b8507f291d",
@@ -187,8 +191,8 @@
       "src": "https://github.com/deparr/tairiki.nvim.git"
     },
     "typst-preview.nvim": {
-      "rev": "1c2e19486397be1c580b560fc50ee36abe329c46",
-      "src": "https://github.com/chomosuke/typst-preview.nvim.git"
+      "rev": "59028097432682e8f619ed61b24333c6e5f79a97",
+      "src": "https://github.com/al-kot/typst-preview.nvim.git"
     },
     "vague.nvim": {
       "rev": "73f8aaa866bf3d14dd0b0ab9e48c11794c1cb7ab",
