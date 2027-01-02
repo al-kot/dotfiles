@@ -7,14 +7,13 @@ bindkey "^X^E" edit-command-line
 
 setopt share_history
 
-kanagawa_dragon_fzf="--highlight-line --info=inline-right --ansi --layout=reverse --border=sharp --style=full \
---color=border:#625e5a,fg:#c5c9c5,gutter:#1d1c19 \
---color=header:#c4746e,hl+:#c4b28a,hl:#c4b28a,info:#7a8382,marker:#87a987 \
---color=pointer:#8ba4b0,prompt:#8992a7,query:#c5c9c5:regular,scrollbar:#625e5a \
---color=separator:#625e5a,spinner:#b6927b"
+# kanagawa_dragon_fzf="--highlight-line --info=inline-right --ansi --layout=reverse --border=sharp --style=full \
+# --color=border:#625e5a,fg:#c5c9c5,gutter:#1d1c19 \
+# --color=header:#c4746e,hl+:#c4b28a,hl:#c4b28a,info:#7a8382,marker:#87a987 \
+# --color=pointer:#8ba4b0,prompt:#8992a7,query:#c5c9c5:regular,scrollbar:#625e5a \
+# --color=separator:#625e5a,spinner:#b6927b"
 
-export FZF_DEFAULT_OPTS="$kanagawa_dragon_fzf \
-                        --padding=\"1\" \
+export FZF_DEFAULT_OPTS="--padding=\"1\" \
                         --prompt=\"> \" \
                         --marker=\">\" \
                         --separator=\"-\" \
@@ -153,7 +152,6 @@ export QMK_HOME="$HOME/qmk"
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" --no-use  # This loads nvm
 
-
 # bun completions
 [ -s "/home/asq/.bun/_bun" ] && source "/home/asq/.bun/_bun"
 
@@ -163,6 +161,9 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 precmd() { printf '\e[6 q'; }
 
-if [[ $- =~ i ]] && [[ -z "$TMUX" ]] && [[ -n "$SSH_TTY" ]]; then;
-    tmux a -s ssh_tmux || tmux new -s ssh_tmux
-fi
+# if [[ $- =~ i ]] && [[ -z "$TMUX" ]] && [[ -n "$SSH_TTY" ]]; then;
+#     tmux a -s ssh_tmux || tmux new -s ssh_tmux
+# fi
+
+source "$HOME/.env"
+alias pb="pi-bolt"

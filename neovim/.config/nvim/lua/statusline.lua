@@ -1,17 +1,26 @@
 local utils = require("utils")
 
-utils.set_hl({
-    { "StatusLineNormalMode", { bold = true, fg = "#555555", bg = "none" } },
-    { "StatusLineVisualMode", { bold = true, fg = "#76946A", bg = "none" } },
-    { "StatusLineInsertMode", { bold = true, fg = "#98BB6C", bg = "none" } },
-    { "StatusLineNC", { bold = true, fg = "#aaaaaa", bg = "none" } },
+local function set_highlights()
+    utils.set_hl({
+        { "StatusLine", { bg = "none" } },
+        { "StatusLineNormalMode", { bold = true, fg = "#555555", bg = "none" } },
+        { "StatusLineVisualMode", { bold = true, fg = "#76946A", bg = "none" } },
+        { "StatusLineInsertMode", { bold = true, fg = "#98BB6C", bg = "none" } },
+        { "StatusLineNC", { bold = true, fg = "#aaaaaa", bg = "none" } },
 
-    { "StatusLineGitBranch", { fg = "#aaaaaa", bg = "none" } },
-    { "StatusLineFileName", { fg = "#7a7a7a", bg = "none" } },
-    { "StatusLineFileType", { fg = "#555555", bg = "none" } },
-    { "StatusLineLnCo", { fg = "#7a7a7a", bg = "none" } },
-    { "StatusLinePerc", { fg = "#aaaaaa", bg = "none" } },
-    { "StatusLineLSP", { fg = "#98BB6C", bg = "none" } },
+        { "StatusLineGitBranch", { fg = "#aaaaaa", bg = "none" } },
+        { "StatusLineFileName", { fg = "#7a7a7a", bg = "none" } },
+        { "StatusLineFileType", { fg = "#555555", bg = "none" } },
+        { "StatusLineLnCo", { fg = "#7a7a7a", bg = "none" } },
+        { "StatusLinePerc", { fg = "#aaaaaa", bg = "none" } },
+        { "StatusLineLSP", { fg = "#98BB6C", bg = "none" } },
+    })
+end
+
+set_highlights()
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+    callback = set_highlights,
 })
 
 local function git_branch()

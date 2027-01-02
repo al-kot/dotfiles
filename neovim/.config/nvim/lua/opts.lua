@@ -8,7 +8,8 @@ vim.opt.swapfile = false
 vim.opt.mouse = "a"
 vim.opt.expandtab = true
 vim.opt.autoindent = true
-vim.opt.background = "dark"
+local state_file = vim.fn.stdpath("state") .. "/background.txt"
+vim.opt.background = vim.fn.filereadable(state_file) == 1 and vim.fn.readfile(state_file)[1] or "dark"
 vim.opt.cursorline = true
 vim.opt.wrap = false
 vim.opt.inccommand = "split"

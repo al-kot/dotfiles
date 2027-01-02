@@ -97,7 +97,7 @@ vim.pack.add({
     gh("ramojus/mellifluous.nvim.git"),
 })
 require("mellifluous").setup({
-    colorset = "mountain",
+    colorset = "mellifluous",
     mellifluous = {
         neutral = true, -- set this to false for original mellifluous (when it was called meliora theme)
     },
